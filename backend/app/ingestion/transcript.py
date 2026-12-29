@@ -37,6 +37,18 @@ class TranscriptFetchError(Exception):
     """A user-readable error raised when YouTube captions cannot be fetched."""
 
 
+class CaptionsUnavailableError(TranscriptFetchError):
+    pass
+
+
+class VideoUnavailableError(TranscriptFetchError):
+    pass
+
+
+class TranscriptRateLimitError(TranscriptFetchError):
+    pass
+
+
 def extract_video_id(url: str) -> str:
     """Extract a YouTube video ID from a watch, short, Shorts, or embed URL."""
     try:
@@ -74,17 +86,19 @@ def fetch_transcript(video_id: str) -> list[TranscriptSegment]:
     try:
         fetched_transcript: FetchedTranscript = YouTubeTranscriptApi().fetch(video_id)
     except TranscriptsDisabled as error:
-        raise TranscriptFetchError("Captions are disabled for this video.") from error
+        raise CaptionsUnavailableError(
+            "Captions are disabled for this video."
+        ) from error
     except NoTranscriptFound as error:
-        raise TranscriptFetchError(
+        raise CaptionsUnavailableError(
             "No English transcript is available for this video."
         ) from error
     except (VideoUnavailable, VideoUnplayable) as error:
-        raise TranscriptFetchError(
+        raise VideoUnavailableError(
             "This video is private, unavailable, or cannot be played."
         ) from error
     except RequestBlocked as error:
-        raise TranscriptFetchError(
+        raise TranscriptRateLimitError(
             "YouTube blocked the transcript request. Try again later."
         ) from error
     except CouldNotRetrieveTranscript as error:

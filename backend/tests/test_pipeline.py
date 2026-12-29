@@ -5,8 +5,11 @@ from app.rag.pipeline import (
     ANSWER_INSTRUCTIONS,
     NOT_COVERED_ANSWER,
     answer_question,
+    ingest_video,
 )
 from app.rag.vectorstore import SearchResult
+from app.ingestion.chunker import TranscriptChunk
+from app.ingestion.transcript import TranscriptFetchError
 
 
 class AnswerQuestionTests(unittest.TestCase):
@@ -76,6 +79,48 @@ class AnswerQuestionTests(unittest.TestCase):
     def test_rejects_empty_question(self) -> None:
         with self.assertRaisesRegex(ValueError, "cannot be empty"):
             answer_question(Mock(), Mock(), "video123456", "  ")
+
+
+class IngestVideoTests(unittest.TestCase):
+    @patch("app.rag.pipeline.embed_documents", return_value=[[0.1, 0.2]])
+    @patch(
+        "app.rag.pipeline.chunk_transcript",
+        return_value=[
+            TranscriptChunk("video123456", 0, 0.0, 10.0, "Transcript text.")
+        ],
+    )
+    @patch("app.rag.pipeline.fetch_transcript", return_value=[Mock()])
+    @patch("app.rag.pipeline.extract_video_id", return_value="video123456")
+    def test_ingests_and_stores_chunks(
+        self,
+        extract_video_id: Mock,
+        fetch_transcript: Mock,
+        chunk_transcript: Mock,
+        embed_documents: Mock,
+    ) -> None:
+        client = Mock()
+        vector_store = Mock()
+
+        result = ingest_video(client, vector_store, "https://youtu.be/video123456")
+
+        self.assertEqual(result, ("video123456", 1))
+        extract_video_id.assert_called_once_with("https://youtu.be/video123456")
+        fetch_transcript.assert_called_once_with("video123456")
+        chunk_transcript.assert_called_once()
+        embed_documents.assert_called_once_with(client, ["Transcript text."])
+        vector_store.add_chunks.assert_called_once()
+
+    @patch("app.rag.pipeline.chunk_transcript", return_value=[])
+    @patch("app.rag.pipeline.fetch_transcript", return_value=[])
+    @patch("app.rag.pipeline.extract_video_id", return_value="video123456")
+    def test_rejects_transcript_without_text(
+        self,
+        extract_video_id: Mock,
+        fetch_transcript: Mock,
+        chunk_transcript: Mock,
+    ) -> None:
+        with self.assertRaisesRegex(TranscriptFetchError, "did not contain any text"):
+            ingest_video(Mock(), Mock(), "https://youtu.be/video123456")
 
 
 if __name__ == "__main__":

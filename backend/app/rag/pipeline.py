@@ -2,6 +2,13 @@ from dataclasses import dataclass
 
 from google import genai
 
+from app.ingestion.chunker import chunk_transcript
+from app.ingestion.transcript import (
+    TranscriptFetchError,
+    extract_video_id,
+    fetch_transcript,
+)
+from app.rag.embeddings import embed_documents
 from app.rag.embeddings import embed_query
 from app.rag.llm import generate
 from app.rag.vectorstore import SearchResult, VectorStore
@@ -26,6 +33,23 @@ class AnswerSource:
 class QuestionAnswer:
     answer: str
     sources: list[AnswerSource]
+
+
+def ingest_video(
+    client: genai.Client,
+    vector_store: VectorStore,
+    url: str,
+) -> tuple[str, int]:
+    """Fetch, chunk, embed, and store one video's transcript."""
+    video_id = extract_video_id(url)
+    segments = fetch_transcript(video_id)
+    chunks = chunk_transcript(video_id, segments)
+    if not chunks:
+        raise TranscriptFetchError("The video transcript did not contain any text.")
+
+    embeddings = embed_documents(client, [chunk.text for chunk in chunks])
+    vector_store.add_chunks(chunks, embeddings)
+    return video_id, len(chunks)
 
 
 def _build_prompt(question: str, excerpts: list[SearchResult]) -> str:

@@ -9,7 +9,10 @@ from google.genai import errors
 from app import config, db
 from app.main import app
 from app.rag.pipeline import AnswerSource, QuestionAnswer
-from app.ingestion.transcript import CaptionsUnavailableError
+from app.ingestion.transcript import (
+    CaptionsUnavailableError,
+    SupadataApiKeyMissingError,
+)
 
 
 VIDEO_ID = "video123456"
@@ -96,6 +99,17 @@ class VideoApiTests(unittest.TestCase):
         saved = db.get_video(VIDEO_ID)
         self.assertEqual(saved["status"], "failed")
         self.assertEqual(saved["error"], "Captions are disabled.")
+
+    def test_missing_supadata_key_returns_503_and_marks_failed(self) -> None:
+        with patch(
+            "app.main.ingest_video",
+            side_effect=SupadataApiKeyMissingError("SUPADATA_API_KEY is not configured."),
+        ):
+            response = self.http.post("/videos", json={"url": VIDEO_URL})
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("SUPADATA_API_KEY", response.json()["detail"])
+        self.assertEqual(db.get_video(VIDEO_ID)["status"], "failed")
 
     def test_gemini_rate_limit_returns_429_and_marks_failed(self) -> None:
         rate_limit = errors.ClientError(429, {"status": "RESOURCE_EXHAUSTED"})

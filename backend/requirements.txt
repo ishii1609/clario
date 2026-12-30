@@ -1,6 +1,5 @@
 fastapi
 uvicorn[standard]
-youtube-transcript-api
 google-genai
 chromadb
 python-dotenv

@@ -10,6 +10,7 @@ from app import config
 from app import db
 from app.ingestion.transcript import (
     CaptionsUnavailableError,
+    SupadataApiKeyMissingError,
     TranscriptFetchError,
     TranscriptRateLimitError,
     VideoUnavailableError,
@@ -69,7 +70,9 @@ def _raise_gemini_http_error(error: errors.APIError) -> None:
 
 
 def _raise_transcript_http_error(error: TranscriptFetchError) -> None:
-    if isinstance(error, TranscriptRateLimitError):
+    if isinstance(error, SupadataApiKeyMissingError):
+        error_status = status.HTTP_503_SERVICE_UNAVAILABLE
+    elif isinstance(error, TranscriptRateLimitError):
         error_status = status.HTTP_429_TOO_MANY_REQUESTS
     elif isinstance(error, VideoUnavailableError):
         error_status = status.HTTP_404_NOT_FOUND

@@ -1,7 +1,7 @@
 # Video RAG Backend
 
 ## What it is
-A YouTube-only Video RAG backend: fetch English captions, chunk and embed transcript text, store chunks locally, then answer questions from retrieved excerpts with timestamp links. It does not process video frames or audio directly.
+A YouTube-only Video RAG backend: fetch existing English captions with Supadata, chunk and embed transcript text, store chunks locally, then answer questions from retrieved excerpts with timestamp links. Supadata is called in native mode only; Clario does not request AI-generated transcripts. It does not process video frames or audio directly.
 
 ## Folder structure
 ```text
@@ -73,9 +73,9 @@ App errors use `{"detail": "Human-readable error message"}`. FastAPI request-val
 - `404`: unknown ID (`"Video was not found."`) or YouTube video private/unavailable.
 - `409`: ask attempted before ready (`"Video is not ready yet. Ingest it successfully before asking."`).
 - `422`: captions disabled/no English transcript; or invalid JSON/missing/invalid request fields (validation detail is an array).
-- `429`: YouTube blocks transcript request, or Gemini rate limit (`"Gemini rate limit reached. Please try again later."`).
+- `429`: Supadata rate limit or Gemini rate limit (`"Gemini rate limit reached. Please try again later."`).
 - `502`: other transcript retrieval failures or Gemini errors (`"Gemini request failed (HTTP <code>). Check the API key and try again."`).
-- `503`: missing key (`"GEMINI_API_KEY is not configured in backend/.env."`).
+- `503`: missing Gemini or Supadata key (`"GEMINI_API_KEY is not configured in backend/.env."` or `"SUPADATA_API_KEY is not configured."`).
 
 ## Run (Windows PowerShell)
 From the repository root:
@@ -90,11 +90,12 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
-Set `GEMINI_API_KEY=your_gemini_api_key` in `backend\.env` (copy `.env.example`; never commit the real key). Optional overrides: `VIDEO_DB_PATH` and `CHROMA_PATH`. Defaults are `backend\videos.db` and `backend\chroma_db`.
+Set `GEMINI_API_KEY=your_gemini_api_key` and `SUPADATA_API_KEY=your_supadata_api_key` in `backend\.env` (copy `.env.example`; never commit real keys). Set both environment variables in Render as well. Optional overrides: `VIDEO_DB_PATH` and `CHROMA_PATH`. Defaults are `backend\videos.db` and `backend\chroma_db`.
 Run tests from `backend`: `python -m unittest discover -s tests -v`
 
 ## Key design decisions
 - `pipeline.py` separates `ingest_video()` from `answer_question()`.
+- `transcript.py` requests existing English captions from Supadata with `mode=native`; transcript timestamps are converted from milliseconds to seconds. It never uses Supadata's AI transcript generation mode.
 - Chunks target about 50 seconds / 300 words and overlap one transcript segment.
 - Gemini `gemini-embedding-001`: `RETRIEVAL_DOCUMENT` for chunks, `RETRIEVAL_QUERY` for questions; batches of 16; 429 retries use exponential delays.
 - Gemini `gemini-3.5-flash-lite` generates transcript-grounded answers.
@@ -102,7 +103,7 @@ Run tests from `backend`: `python -m unittest discover -s tests -v`
 - SQLite stores URL/status/chunk count/error/timestamps. A `ready` row skips re-ingestion; vectors live in Chroma, not SQLite.
 
 ## Known limitations / unfinished
-- YouTube only; English captions requested; no translation.
+- YouTube only; existing English captions requested; no transcript generation or translation.
 - Ingestion blocks the HTTP request. `processing` is stored, but there is no background job system.
 - Cache checks SQLite `ready` only. If Chroma data is deleted while SQLite remains, re-ingestion may be skipped.
 - No chat history, authentication, user accounts, deletion/re-ingestion endpoint, frontend, or deployment setup.

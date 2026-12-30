@@ -48,6 +48,22 @@ class VideoApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("YouTube video ID", response.json()["detail"])
 
+    def test_vite_origin_can_preflight_video_post(self) -> None:
+        response = self.http.options(
+            "/videos",
+            headers={
+                "Origin": "http://localhost:5173",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.headers["access-control-allow-origin"],
+            "http://localhost:5173",
+        )
+
     def test_ingests_once_and_skips_a_ready_video(self) -> None:
         with patch("app.main.ingest_video", return_value=(VIDEO_ID, 3)) as ingest:
             first = self.http.post("/videos", json={"url": VIDEO_URL})

@@ -1,0 +1,262 @@
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-header,
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 6vw;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.06em;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent);
+  color: white;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.header-label,
+.site-footer {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.13em;
+}
+
+.welcome {
+  width: min(100% - 40px, 700px);
+  margin: auto;
+  padding: 72px 0 100px;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 20px;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.15em;
+}
+
+h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  font-weight: 680;
+  letter-spacing: -0.075em;
+  line-height: 0.99;
+}
+
+.intro {
+  max-width: 440px;
+  margin: 24px auto 34px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.video-form {
+  max-width: 590px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 14px 45px rgb(31 35 42 / 7%);
+}
+
+.input-row input {
+  min-width: 0;
+  flex: 1;
+  padding: 0 13px;
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.input-row input::placeholder {
+  color: #a6a9b0;
+}
+
+.input-row button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.input-row button:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.input-row button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.form-message,
+.video-result {
+  margin: 12px 8px 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.form-error {
+  color: var(--error);
+}
+
+.video-result {
+  margin-top: 18px;
+  color: var(--success);
+}
+
+.ask-section {
+  max-width: 590px;
+  margin: 42px auto 0;
+  text-align: left;
+}
+
+.ask-section h2 {
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-size: 1.35rem;
+  letter-spacing: -0.04em;
+}
+
+.ask-form .input-row {
+  padding: 6px;
+}
+
+.ask-form .input-row button {
+  min-height: 44px;
+}
+
+.answer-card {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  text-align: left;
+}
+
+.answer-card h3 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.answer-text,
+.sources li p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.sources {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.sources ul {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sources li a {
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.sources li p {
+  margin-top: 4px;
+  font-size: 0.8rem;
+}
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 560px) {
+  .site-header,
+  .site-footer {
+    padding: 20px;
+  }
+
+  .header-label {
+    font-size: 0.55rem;
+  }
+
+  .welcome {
+    padding: 62px 0 84px;
+  }
+
+  .input-row {
+    flex-direction: column;
+  }
+
+  .input-row input {
+    min-height: 46px;
+  }
+
+  .input-row button {
+    width: 100%;
+  }
+
+  .site-footer {
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.58rem;
+  }
+}

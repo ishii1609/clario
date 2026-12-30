@@ -1,0 +1,72 @@
+.beam { position: relative; width: 100%; }
+
+.beam__field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: rgba(13, 13, 26, 0.75);
+  border: 1px solid rgba(232, 200, 114, 0.18);
+  backdrop-filter: blur(12px); /* keeps text readable over the animated background */
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.beam:focus-within .beam__field {
+  border-color: rgba(232, 200, 114, 0.4);
+  box-shadow: 0 0 24px rgba(201, 160, 255, 0.15);
+}
+
+.beam__input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #e6e6ef;
+  font-size: 15px;
+  font-family: inherit;
+}
+.beam__input::placeholder { color: #9a9ab0; }
+
+.beam__clear {
+  width: 24px; height: 24px;
+  border: none; border-radius: 50%;
+  background: transparent;
+  color: #9a9ab0;
+  font-size: 18px; line-height: 1;
+  cursor: pointer;
+}
+.beam__clear:hover { background: rgba(255, 255, 255, 0.08); color: #e6e6ef; }
+
+/* The traveling beam: hidden until the field has focus */
+.beam__line {
+  position: absolute;
+  left: 14px; right: 14px; bottom: 0;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.beam:focus-within .beam__line { opacity: 1; }
+
+.beam__line::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, #e8c872, #c9a0ff, transparent);
+  animation: beam-travel 2.4s ease-in-out infinite;
+}
+
+@keyframes beam-travel {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(250%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam__line::before { animation: none; width: 100%; }
+}

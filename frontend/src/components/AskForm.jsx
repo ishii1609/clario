@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import BeamInput from './BeamInput.jsx'
 import { askVideo } from '../api.js'
 
 function formatTime(seconds) {
@@ -33,25 +36,25 @@ function AskForm({ videoId }) {
   }
 
   return (
-    <section className="ask-section" aria-labelledby="ask-heading">
+    <section className="ask-section interactive" aria-labelledby="ask-heading">
       <h2 id="ask-heading">Ask about this video</h2>
-      <form className="ask-form" onSubmit={handleSubmit}>
-        <label className="visually-hidden" htmlFor="video-question">
-          Your question about the video
-        </label>
-        <div className="input-row">
-          <input
-            id="video-question"
-            type="text"
-            value={question}
-            onChange={(event) => setQuestion(event.target.value)}
-            placeholder="Ask a question about the transcript"
-            required
-          />
-          <button type="submit" disabled={status === 'loading' || !question.trim()}>
-            {status === 'loading' ? 'Thinking…' : 'Ask question'}
-          </button>
-        </div>
+      <form className="ask-form interactive" onSubmit={handleSubmit}>
+        <BeamInput
+          value={question}
+          onChange={setQuestion}
+          ariaLabel="Your question about the video"
+          placeholder="Ask a question about the transcript"
+          className="ask-beam"
+          trailing={(
+            <button
+              className="gold-btn interactive"
+              type="submit"
+              disabled={status === 'loading' || !question.trim()}
+            >
+              {status === 'loading' ? 'Thinking…' : 'Send'}
+            </button>
+          )}
+        />
       </form>
 
       {status === 'loading' && (
@@ -65,14 +68,18 @@ function AskForm({ videoId }) {
       {result && (
         <div className="answer-card" aria-live="polite">
           <h3>Answer</h3>
-          <p className="answer-text">{result.answer}</p>
+          <div className="answer-text">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              {result.answer}
+            </ReactMarkdown>
+          </div>
           {result.sources.length > 0 && (
             <div className="sources">
               <h3>Sources</h3>
               <ul>
                 {result.sources.map((source) => (
                   <li key={`${source.link}-${source.start_time}`}>
-                    <a href={source.link} target="_blank" rel="noreferrer">
+                    <a className="gold-btn interactive" href={source.link} target="_blank" rel="noreferrer">
                       Watch at {formatTime(source.start_time)}
                     </a>
                     <p>{source.text}</p>

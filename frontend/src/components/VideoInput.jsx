@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import BeamInput from './BeamInput.jsx'
 import { createVideo } from '../api.js'
 
 function VideoInput({ onVideoCreated }) {
@@ -26,24 +27,23 @@ function VideoInput({ onVideoCreated }) {
   }
 
   return (
-    <form className="video-form" onSubmit={handleSubmit}>
-      <label className="visually-hidden" htmlFor="video-url">
-        YouTube video link
-      </label>
-      <div className="input-row">
-        <input
-          id="video-url"
-          type="url"
-          value={url}
-          onChange={(event) => setUrl(event.target.value)}
-          placeholder="Paste a YouTube link"
-          required
-        />
-        <button type="submit" disabled={status === 'processing' || !url.trim()}>
-          {status === 'processing' ? 'Processing…' : 'Process video'}
-          {status !== 'processing' && <span aria-hidden="true">↗</span>}
-        </button>
-      </div>
+    <form className="video-form interactive" onSubmit={handleSubmit}>
+      <BeamInput
+        value={url}
+        onChange={setUrl}
+        ariaLabel="YouTube video link"
+        placeholder="Paste a YouTube link"
+        className="video-beam"
+        trailing={(
+          <button
+            className="gold-btn interactive"
+            type="submit"
+            disabled={status === 'processing' || !url.trim()}
+          >
+            {status === 'processing' ? 'Processing…' : 'Process'}
+          </button>
+        )}
+      />
       {status === 'processing' && (
         <p className="form-message" role="status">
           This can take a little while while we fetch the captions.

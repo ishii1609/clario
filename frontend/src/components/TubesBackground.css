@@ -1,0 +1,7 @@
+.tubes { position: relative; min-height: 100vh; background: #0b0b14; overflow: hidden; }
+.tubes__canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.tubes--quiet .tubes__canvas { opacity: 0; pointer-events: none; }
+/* content sits above the canvas but lets mouse events pass through to it */
+.tubes__content { position: relative; z-index: 1; min-height: 100vh; pointer-events: none; }
+/* anything clickable inside must opt back in */
+.interactive { pointer-events: auto; }

@@ -65,6 +65,7 @@ Response (`200 OK`):
 }
 ```
 If no chunks are retrieved, the answer says the video is not covered in retrieved excerpts and `sources` is `[]`.
+Generated answers use concise Markdown: short paragraphs and bullets, no LaTeX, and inline code formatting for complexity notation (for example, `O(n log n)`).
 
 ## Errors
 App errors use `{"detail": "Human-readable error message"}`. FastAPI request-validation errors use `{"detail": [...]}`.
